@@ -1,79 +1,80 @@
-
-import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import API from "../components/FormSchema/api";
 
 function Login() {
+  //const[email, setEmail] = useState("")
+  //const[pass, setPass] = useState("")
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [logindata, setLogindata] = useState({
+    email: "",
+    password: "",
+  });
 
-    const navigate = useNavigate();
-    const location = useLocation();
-
-    const [logindata, setFormdata] = useState({
-        username: "",
-        password: ""
+  function handlechange(e) {
+    e.preventDefault();
+    setLogindata({
+      ...logindata,
+      [e.target.name]: e.target.value,
     });
+  }
 
-    function handleChange(e) {
-        setFormdata({
-            ...logindata,
-            [e.target.name]: e.target.value
-        });
+  const handlesubmit = async (event) => {
+    event.preventDefault();
+    try{
+      const response = await API.post("/api/users/login", logindata)
+      if(response.data.success === true){
+        
+        localStorage.setItem("token", response.data.token)
+        
+        alert("login success");
+        navigate("/dashboard", {state: response.data.user})
+      }
+    } catch(error){
+      console.log(error.response.data);
     }
+  };
+  return (
+    <>
+      <div className="flex flex-col justify-center items-center h-screen bg-gray-400">
+        <div className="text-blue-950 font-bold text-3xl mb-2">Login</div>
+        {/*}
+      <input type="email" required placeholder="Enter your email" value={email} onChange={(e)=>setEmail(e.target.value)}/>
+      <input type="password" required placeholder="Enter your password" value={pass} onChange={(e)=>{setPass(e.target.value)} }/>
+      <button type="submit" onClick={()=>console.log(email,pass)}>Submit</button>
+      <button type="submit" onClick={()=>print()}>Submit</button>
+      */}
 
-    const handlesubmit = (event) => {
-        event.preventDefault();
+        <form onSubmit={handlesubmit} className="flex flex-col gap-3 bg-white p-4 rounded-2xl w-fit items-center">
+          
+          <label htmlFor="username" className="font-bold text-xl">User Name</label>
+          <label htmlFor="password" className="font-bold text-xl">Password</label>
 
-        const registerdata = location.state;
+          <input
+            type="email"
+            required
+            id="username"
+            placeholder="Enter your email"
+            name="email"
+            onChange={handlechange}
+            className="p-2 border border-gray-400 w-80 rounded-2xl mb-5"
+          />
+          <input
+            type="password"
+            required
+            id="password"
+            placeholder="Enter your password"
+            name="password"
+            onChange={handlechange}
+            className="p-2 border border-gray-400 w-80 rounded-2xl"
+          />
 
-        console.log("login data", logindata);
-        console.log("register data", registerdata);
-
-        if (!registerdata) {
-            console.log("Registration data not available");
-            return;
-        }
-
-        if (
-            logindata.username === registerdata.name &&
-            logindata.password === registerdata.password
-        ) {
-            navigate("/dashboard", {
-                state: logindata
-            });
-        } else {
-            console.log("Invalid Credentials");
-        }
-    };
-
-    return (
-        <div>
-            <h1>Login Page</h1>
-            <br />
-
-            <form onSubmit={handlesubmit}>
-                <input
-                    type="text"
-                    placeholder="Enter username"
-                    name="username"
-                    value={logindata.username}
-                    onChange={handleChange}
-                />
-
-                <br /><br />
-
-                <input
-                    type="password"
-                    placeholder="Enter password"
-                    name="password"
-                    value={logindata.password}
-                    onChange={handleChange}
-                />
-
-                <br /><br />
-
-                <button type="submit">Login</button>
-            </form>
-        </div>
-    );
+          <button type="submit" className="mt-10 bg-green-500 w-fit px-10 py-3 rounded-4xl">Submit</button>
+        </form>
+      </div>
+    </>
+  );
 }
 
 export default Login;
