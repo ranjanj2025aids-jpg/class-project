@@ -1,4 +1,4 @@
-import API from "../component/api";
+import API from "../../components/FormSchema/api";
 import { useState,useEffect } from "react";
 function AdminDashboard() {
 
